@@ -1106,8 +1106,13 @@ def test_v2_adversarial_benchmark_and_precision_disambiguation() -> None:
     assert len(elems) == 2606
     assert all("v500_table" in e and "v500_column" in e and "daquery_type" in e and "recommended_filters" in e for e in elems)
     vt = load_v500_tables()
-    assert len(vt) == 230
+    assert len(vt) == 232
     assert any("polymorphic_bridges" in t for t in vt.values())
+    # Payer visit authorizations: count, remaining and the service window, keyed to the encounter and health plan.
+    auth_cols = {c["name"] for c in vt["AUTHORIZATION"]["columns"]}
+    assert {"AUTH_CNT", "AUTH_REMAIN_CNT", "SERVICE_BEG_DT_TM", "SERVICE_END_DT_TM", "AUTH_NBR"} <= auth_cols
+    assert ["ENCNTR_ID", "ENCOUNTER", "ENCNTR_ID"] in vt["AUTHORIZATION"]["foreign_keys"]
+    assert ["AUTHORIZATION_ID", "AUTHORIZATION", "AUTHORIZATION_ID"] in vt["AUTH_DETAIL"]["foreign_keys"]
 
     # 2. Verify context-conditioned filter value resolution (Track B)
     lang_hits = resolve_da2_filter_value(
