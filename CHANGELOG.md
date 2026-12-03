@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0 — 2026-12-02 — payer authorizations in the V500 catalog
+
+### Added
+- `AUTHORIZATION` (62 columns) and `AUTH_DETAIL` (21 columns) in the V500 catalog, so payer authorizations for visits,
+  days or treatments can be found: `AUTH_CNT` authorized, `AUTH_REMAIN_CNT` left, `SERVICE_BEG_DT_TM` to
+  `SERVICE_END_DT_TM` covered, keyed to the encounter and health plan. Column names and types come from the public
+  HealtheIntent Millennium ODS v1 schema; it publishes no nullability or code sets, so columns other than the keys are
+  treated as nullable and no code sets are set. No DA2 business view for them is in the element catalog.
+
 ## 2.5.2 — 2026-11-25 — the v2.5.0 model, published
 
 ### Model

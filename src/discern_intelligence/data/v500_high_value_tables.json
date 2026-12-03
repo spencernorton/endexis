@@ -56075,5 +56075,832 @@
         "definition": "Active indicator (1 = active)."
       }
     ]
+  },
+  "AUTHORIZATION": {
+    "table": "AUTHORIZATION",
+    "table_type": "ACTIVITY",
+    "definition": "Payer authorizations and pre-certifications for an encounter's visits, days or procedures under a health plan: how many were authorized (AUTH_CNT), how many remain (AUTH_REMAIN_CNT) and the dates of service they cover (SERVICE_BEG_DT_TM to SERVICE_END_DT_TM). Nullability is not published; columns other than the key are treated as nullable.",
+    "primary_key": [
+      "AUTHORIZATION_ID"
+    ],
+    "foreign_keys": [
+      [
+        "PERSON_ID",
+        "PERSON",
+        "PERSON_ID"
+      ],
+      [
+        "ENCNTR_ID",
+        "ENCOUNTER",
+        "ENCNTR_ID"
+      ],
+      [
+        "HEALTH_PLAN_ID",
+        "HEALTH_PLAN",
+        "HEALTH_PLAN_ID"
+      ],
+      [
+        "COMMENT_ID",
+        "LONG_TEXT",
+        "LONG_TEXT_ID"
+      ],
+      [
+        "DELAY_REASON_COMMENT_ID",
+        "LONG_TEXT",
+        "LONG_TEXT_ID"
+      ],
+      [
+        "PROVIDER_PRSNL_ID",
+        "PRSNL",
+        "PERSON_ID"
+      ]
+    ],
+    "in_healtheintent_ods": true,
+    "columns": [
+      {
+        "name": "DELAY_REASON_COMMENT_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Long text row holding the comment on why the authorization was delayed."
+      },
+      {
+        "name": "REFERENCE_NBR_TXT",
+        "v500_type": "VARCHAR(200)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Payer reference number for the authorization, as text."
+      },
+      {
+        "name": "AUTHORIZATION_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Unique, system-assigned identifier of the authorization row."
+      },
+      {
+        "name": "AUTH_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Obsolete; not used."
+      },
+      {
+        "name": "PERSON_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Patient the authorization is for."
+      },
+      {
+        "name": "ENCNTR_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Encounter the authorization applies to."
+      },
+      {
+        "name": "HEALTH_PLAN_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Health plan that issued the authorization."
+      },
+      {
+        "name": "CERT_NBR",
+        "v500_type": "VARCHAR(100)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Obsolete; use AUTH_NBR."
+      },
+      {
+        "name": "AUTH_NBR",
+        "v500_type": "VARCHAR(100)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Authorization, contract or certification number from the payer; AUTH_TYPE_CD says which."
+      },
+      {
+        "name": "CERT_PRSNL_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Obsolete; not used."
+      },
+      {
+        "name": "AUTH_TYPE_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Kind of authorization: an authorization, an inpatient pre-certification or a contract."
+      },
+      {
+        "name": "DESCRIPTION",
+        "v500_type": "VARCHAR(400)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Free-text description of the authorization or referral."
+      },
+      {
+        "name": "CERT_STATUS_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Status of the authorization or pre-certification."
+      },
+      {
+        "name": "APPEAL_REASON",
+        "v500_type": "VARCHAR(200)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Why the authorization or referral was appealed."
+      },
+      {
+        "name": "TOTAL_SERVICE_NBR",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (NUMERIC)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Obsolete; use AUTH_CNT."
+      },
+      {
+        "name": "SERVICE_TYPE_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Obsolete; not used."
+      },
+      {
+        "name": "CERT_COMPANY",
+        "v500_type": "VARCHAR(200)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Obsolete; not used."
+      },
+      {
+        "name": "BNFT_TYPE_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Benefit type the authorization covers."
+      },
+      {
+        "name": "LAST_UPDATE_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "When the authorization was last updated."
+      },
+      {
+        "name": "BEG_EFFECTIVE_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date and time for which this table row becomes effective. Normally, this will be the date and time the row is added, but could be a past or future date and time."
+      },
+      {
+        "name": "END_EFFECTIVE_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date/time after which the row is no longer valid as active current data. This may be valued with the date that the row became inactive."
+      },
+      {
+        "name": "ACTIVE_IND",
+        "v500_type": "DOUBLE",
+        "ccl_type": "i4 (BOOLEAN_IND)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The table row is active or inactive. A row is generally active unless it is in an inactive state such as logically deleted, combined away, pending purge, etc."
+      },
+      {
+        "name": "ACTIVE_STATUS_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Indicates the status of the row itself (not the data in the row) such as active, inactive, combined away, pending purge, etc."
+      },
+      {
+        "name": "ACTIVE_STATUS_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date and time that the active_status_cd was set."
+      },
+      {
+        "name": "ACTIVE_STATUS_PRSNL_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The person who caused the active_status_cd to be set or change."
+      },
+      {
+        "name": "UPDT_CNT",
+        "v500_type": "DOUBLE",
+        "ccl_type": "vc (STRING)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Set to 0 on insert. Incremented by 1 on update. Used to recognize update conflict where data in a row updated by one application is at risk of being lost by a second application attempting to update the row. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date and time the row was last inserted or updated. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The person_id of the person from the personnel table (prsnl) that caused the last insert or update of the row in the table. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_TASK",
+        "v500_type": "DOUBLE",
+        "ccl_type": "vc (STRING)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The registered (assigned) task number for the process that inserted or updated the row. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_APPLCTX",
+        "v500_type": "DOUBLE",
+        "ccl_type": "vc (STRING)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The application context number from the record info block. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "CONTRIBUTOR_SYSTEM_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Contributor system identifies the source feed of data from which a row was populated. This is mainly used to determine how to update a set of data that may have originated from more than one source feed."
+      },
+      {
+        "name": "DATA_STATUS_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Data status indicates a level of authenticity of the row data. Typically this will either be AUTHENTICATED or UNAUTHENTICATED."
+      },
+      {
+        "name": "DATA_STATUS_PRSNL_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The person who caused the data_status_cd to be set or change."
+      },
+      {
+        "name": "DATA_STATUS_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date and time that the data_status_cd was set."
+      },
+      {
+        "name": "AUTH_CNT",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (NUMERIC)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Number of visits, days or treatments the payer authorized for payment; AUTH_QUAL_CD says which."
+      },
+      {
+        "name": "AUTH_REMAIN_CNT",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (NUMERIC)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Visits, days or treatments still left on the authorization; used = AUTH_CNT - AUTH_REMAIN_CNT."
+      },
+      {
+        "name": "AUTH_QUAL_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "What AUTH_CNT and AUTH_REMAIN_CNT count (visits, days or treatments)."
+      },
+      {
+        "name": "AUTH_REQUIRED_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Whether the payer must approve before services are given (yes/no)."
+      },
+      {
+        "name": "AUTH_OBTAINED_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "When the payer approved the services."
+      },
+      {
+        "name": "COMMENT_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Long text row holding a comment on the authorization."
+      },
+      {
+        "name": "INTERCHANGE_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Identifier of the electronic service authorization transaction."
+      },
+      {
+        "name": "CERT_TYPE_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Certification type (X12 278 UM02)."
+      },
+      {
+        "name": "DELAY_REASON_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Reason the authorization was delayed (X12 278 UM10)."
+      },
+      {
+        "name": "REJECT_REASON_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Reason the payer rejected the request (X12 278 HCR03)."
+      },
+      {
+        "name": "ADMISSION_BEG_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Start of the authorized admission period."
+      },
+      {
+        "name": "ADMISSION_END_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "End of the authorized admission period."
+      },
+      {
+        "name": "SERVICE_BEG_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "First date of service the authorization covers (X12 DTP 472)."
+      },
+      {
+        "name": "SERVICE_END_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Last date of service the authorization covers (X12 DTP 472)."
+      },
+      {
+        "name": "AUTH_CNT_UNIT_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Unit the authorized count is measured in (X12 HSD03)."
+      },
+      {
+        "name": "AUTH_CNT_TIME_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Time period the authorized count applies to (X12 HSD05)."
+      },
+      {
+        "name": "AUTH_TRANS_STATE_FLAG",
+        "v500_type": "DOUBLE",
+        "ccl_type": "i4 (ENUM_FLAG)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Transaction state: 0 N/A, 1 In Process, 2 Current, 3 Previous, 4 Error, 5 Resubmit."
+      },
+      {
+        "name": "DISCHARGE_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Discharge date sent with the authorization (X12 DTP 096)."
+      },
+      {
+        "name": "SURGICAL_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Surgery date sent with the authorization (X12 DTP 456)."
+      },
+      {
+        "name": "TAXONOMY_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Provider taxonomy code used in the transaction."
+      },
+      {
+        "name": "PROVIDER_PRSNL_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Provider the service is authorized for."
+      },
+      {
+        "name": "X12SERVICE_TYPE_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Service type requested (X12 278 UM03)."
+      },
+      {
+        "name": "AUTH_CNT_TIME",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (NUMERIC)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Numeric value paired with AUTH_CNT_TIME_CD for the period the count applies to."
+      },
+      {
+        "name": "AUTH_CNT_UNIT",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (NUMERIC)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Numeric value paired with AUTH_CNT_UNIT_CD for the unit of the count."
+      },
+      {
+        "name": "AUTH_EXPIRE_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Expiry the system works out from AUTH_CNT and the admit date."
+      },
+      {
+        "name": "FACILITY_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Facility where the authorized service is given."
+      },
+      {
+        "name": "X12PROVIDER_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Provider role in the transaction (X12 PRV01)."
+      },
+      {
+        "name": "LAST_UTC_TS",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "UTC time the row last changed."
+      }
+    ],
+    "column_count": 62,
+    "provenance": "healtheintent_millennium_ods_v1_schema_2026-12-02"
+  },
+  "AUTH_DETAIL": {
+    "table": "AUTH_DETAIL",
+    "table_type": "ACTIVITY",
+    "definition": "Who gave an authorization and how it was obtained (payer company, contact, phone, date); many rows per AUTHORIZATION.",
+    "primary_key": [
+      "AUTH_DETAIL_ID"
+    ],
+    "foreign_keys": [
+      [
+        "AUTHORIZATION_ID",
+        "AUTHORIZATION",
+        "AUTHORIZATION_ID"
+      ],
+      [
+        "PLAN_CONTACT_ID",
+        "PLAN_CONTACT",
+        "PLAN_CONTACT_ID"
+      ],
+      [
+        "LONG_TEXT_ID",
+        "LONG_TEXT",
+        "LONG_TEXT_ID"
+      ],
+      [
+        "PRSNL_ID",
+        "PRSNL",
+        "PERSON_ID"
+      ]
+    ],
+    "in_healtheintent_ods": true,
+    "columns": [
+      {
+        "name": "AUTH_DETAIL_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Unique, system-assigned identifier of the authorization detail row."
+      },
+      {
+        "name": "AUTHORIZATION_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Authorization this detail belongs to."
+      },
+      {
+        "name": "PRSNL_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Staff member who got the details from the payer."
+      },
+      {
+        "name": "AUTH_COMPANY",
+        "v500_type": "VARCHAR(200)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Company that gave the authorization."
+      },
+      {
+        "name": "AUTH_PHONE_NUM",
+        "v500_type": "VARCHAR(200)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Phone number called for the authorization."
+      },
+      {
+        "name": "AUTH_CONTACT",
+        "v500_type": "VARCHAR(200)",
+        "ccl_type": "vc (STRING)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Person at the payer who gave the authorization."
+      },
+      {
+        "name": "AUTH_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "When the authorization was given."
+      },
+      {
+        "name": "PLAN_CONTACT_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Payer plan contact the details came from."
+      },
+      {
+        "name": "LONG_TEXT_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Long text row with notes on the authorization."
+      },
+      {
+        "name": "BEG_EFFECTIVE_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date and time for which this table row becomes effective. Normally, this will be the date and time the row is added, but could be a past or future date and time."
+      },
+      {
+        "name": "END_EFFECTIVE_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date/time after which the row is no longer valid as active current data. This may be valued with the date that the row became inactive."
+      },
+      {
+        "name": "ACTIVE_IND",
+        "v500_type": "DOUBLE",
+        "ccl_type": "i4 (BOOLEAN_IND)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The table row is active or inactive. A row is generally active unless it is in an inactive state such as logically deleted, combined away, pending purge, etc."
+      },
+      {
+        "name": "ACTIVE_STATUS_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Indicates the status of the row itself (not the data in the row) such as active, inactive, combined away, pending purge, etc."
+      },
+      {
+        "name": "ACTIVE_STATUS_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": true,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date and time that the active_status_cd was set."
+      },
+      {
+        "name": "ACTIVE_STATUS_PRSNL_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The person who caused the active_status_cd to be set or change."
+      },
+      {
+        "name": "UPDT_CNT",
+        "v500_type": "DOUBLE",
+        "ccl_type": "vc (STRING)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Set to 0 on insert. Incremented by 1 on update. Used to recognize update conflict where data in a row updated by one application is at risk of being lost by a second application attempting to update the row. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_DT_TM",
+        "v500_type": "DATETIME",
+        "ccl_type": "dq8 (DATETIME)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The date and time the row was last inserted or updated. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_ID",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (SURROGATE_KEY)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The person_id of the person from the personnel table (prsnl) that caused the last insert or update of the row in the table. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_TASK",
+        "v500_type": "DOUBLE",
+        "ccl_type": "vc (STRING)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The registered (assigned) task number for the process that inserted or updated the row. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "UPDT_APPLCTX",
+        "v500_type": "DOUBLE",
+        "ccl_type": "vc (STRING)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "The application context number from the record info block. The UPDT family of columns are typically used for housekeeping and external system process and should never be depended on for solution specific logic."
+      },
+      {
+        "name": "CONTRIBUTOR_SYSTEM_CD",
+        "v500_type": "DOUBLE",
+        "ccl_type": "f8 (CODE_VALUE)",
+        "nullable": false,
+        "code_set": null,
+        "in_healtheintent_ods": true,
+        "definition": "Contributor system identifies the source feed of data from which a row was populated. This is mainly used to determine how to update a set of data that may have originated from more than one source feed."
+      }
+    ],
+    "column_count": 21,
+    "provenance": "healtheintent_millennium_ods_v1_schema_2026-12-02"
   }
 }
