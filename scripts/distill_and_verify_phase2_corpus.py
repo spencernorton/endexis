@@ -45,16 +45,12 @@ from discern_intelligence.knowledge import (
     load_forms_catalog,
     load_v500_tables,
 )
+from discern_intelligence.release_audit import get_forbidden_substrings
 
 GE_API_URL = os.environ.get("TEACHER_API_URL", "")
 
-FORBIDDEN_PHI_OR_CLIENT_TOKENS = (
-    "zz" + "test",
-    "[" + "redacted]",
-    "ss" + "n:",
-    "do" + "b: 0",
-    "patient_" + "ssn",
-)
+# Client and tenant names come from the private denylist (ENDEXIS_PRIVATE_DENYLIST_PATH), never from this tree.
+FORBIDDEN_PHI_OR_CLIENT_TOKENS = get_forbidden_substrings()
 
 
 def call_ge_teacher(model: str, system_prompt: str, user_prompt: str, max_tokens: int = 550) -> str:

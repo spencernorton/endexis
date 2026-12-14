@@ -3915,7 +3915,6 @@ class DA2ReportGenerator:
             if not q.selected_elements:
                 errors.append(f"Query {q.query_name} has zero selected_elements.")
 
-        # 1. XML well-formedness & BIRT 3.2.23 root check
         try:
             root = ET.fromstring(rptdesign_xml)
             if root.tag.endswith("report") and root.attrib.get("version") == "3.2.23":
@@ -3926,31 +3925,26 @@ class DA2ReportGenerator:
             errors.append(f"Invalid XML in generated .rptdesign: {exc}")
             return VerificationReport(False, checked, errors, warnings)
 
-        # 2. Cerner ODA extension presence
         if 'extensionID="com.cerner.discern.connectivity.oda"' in rptdesign_xml and 'extensionID="com.cerner.discern.connectivity.oda.dataSet"' in rptdesign_xml:
             checked.append("CERNER_ODA_EXTENSION: Uses com.cerner.discern.connectivity.oda and com.cerner.discern.connectivity.oda.dataSet")
         else:
             errors.append("Missing Cerner ODA extensionID in .rptdesign.")
 
-        # 3. Display names property & Fetch All Rows
         if '<property name="com.cerner.discern.da2.display.names.set">1</property>' in rptdesign_xml and '<property name="rowFetchLimit">0</property>' in rptdesign_xml:
             checked.append("DA2_DISPLAY_AND_ROW_CAP: com.cerner.discern.da2.display.names.set=1 and rowFetchLimit=0 (Fetch All Rows)")
         else:
             errors.append("Missing com.cerner.discern.da2.display.names.set=1 or rowFetchLimit=0.")
 
-        # 4. Lifecycle script try/catch safety
         if "try {" in rptdesign_xml and "catch (e) {}" in rptdesign_xml and "return true;" in rptdesign_xml:
             checked.append("DA2_VALIDATOR_TRY_CATCH: beforeOpen and onFetch scripts wrapped in try/catch with return true")
         else:
             errors.append("Lifecycle scripts must wrap reportContext calls in try/catch to pass DA2's design-time validator.")
 
-        # 5. Footer-free table layout
         if "<footer>" not in rptdesign_xml and "<header>" in rptdesign_xml and "<detail>" in rptdesign_xml:
             checked.append("FLAT_CSV_TABLE_CONTRACT: Header + Detail rows bound 1-to-1 with no Footer row")
         else:
             errors.append("Table layout violates flat CSV contract (missing header/detail or contains footer).")
 
-        # 6. Clinical Event versioning check
         for q in queries:
             has_ce = any(e["da2_field_name"].startswith("CE ") for e in q.selected_elements)
             if has_ce:
@@ -3960,7 +3954,6 @@ class DA2ReportGenerator:
                 else:
                     errors.append(f"Query {q.query_name} selects CE fields without Valid Until >= 12/31/2100 and Auth (Verified) filters.")
 
-        # 7. Active census check
         if is_active_census:
             for q in queries:
                 flt_blob = " ".join(q.filters)
@@ -3969,14 +3962,12 @@ class DA2ReportGenerator:
                 else:
                     errors.append(f"Active census query {q.query_name} missing Enc Disch Dt Tm IS NULL filter.")
 
-        # 8. Two-dataset join check when strategy == two_dataset_birt_join and 2 queries are emitted
         if len(queries) == 2:
             if "<joint-data-set" in rptdesign_xml:
                 checked.append("BIRT_JOINT_DATASET: Emits two ODA datasets linked via <joint-data-set> on Enc Id")
             else:
                 errors.append("Two-query bundle selected but <joint-data-set> is missing.")
 
-        # 9. Native .daquery (xmlversion="2") live-verified import & execution invariants
         for q in queries:
             if not q.daquery_xml:
                 continue
@@ -4077,7 +4068,6 @@ class DA2ReportGenerator:
                             f"Query {q.query_name} inline subqueries missing <runtimeprompt> date pushdown, usegroupby=0/useorderby=0, or 3-column deduplicated output."
                         )
 
-        # 10. Advanced BIRT 4.4.2 Report Designer capabilities check (when present in .rptdesign)
         ns = {"b": "http://www.eclipse.org/birt/2005/design"}
         params_el = root.find("b:parameters", ns)
         if params_el is not None:

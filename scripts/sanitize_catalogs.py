@@ -525,7 +525,6 @@ def enrich_element_record(el: dict[str, Any]) -> dict[str, Any]:
 
 
 def sanitize_all_catalogs() -> dict[str, Any]:
-    # 1. codeset_catalog.json
     cs_path = CATALOG_DIR / "codeset_catalog.json"
     cs_data = json.loads(cs_path.read_text(encoding="utf-8"))
     cs_displaykey_overrides = {
@@ -578,7 +577,6 @@ def sanitize_all_catalogs() -> dict[str, Any]:
             item["provenance"] = re.sub(_RULES["tracker_pattern"], "v1_core_catalog", str(item["provenance"]), flags=re.I)
     cs_path.write_text(json.dumps(cs_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # 2. event_set_hierarchy_and_crosswalks.json
     esc_path = CATALOG_DIR / "event_set_hierarchy_and_crosswalks.json"
     esc_data = json.loads(esc_path.read_text(encoding="utf-8"))
     tc = esc_data.get("terminology_crosswalks", {})
@@ -603,7 +601,7 @@ def sanitize_all_catalogs() -> dict[str, Any]:
             target_e["millennium_display_key"] = b_name.upper()
             target_e["press_ganey_language_code"] = b_pg
             target_e["validation_status"] = "normalized_missing_code_set_columns"
-    # Replace any remaining regional/Pacific languages in the main table with unique European/world languages
+    # Replace any remaining regional languages in the main table with unique European/world languages
     used_keys = {e["millennium_display_key"] for e in entries}
     fallback_langs = [
         "Silesian", "Kashubian", "Sorbian", "Ladin", "Mirandese", "Picard",
@@ -623,7 +621,6 @@ def sanitize_all_catalogs() -> dict[str, Any]:
             entry["millennium_display_key"] = cand.upper()
     esc_path.write_text(json.dumps(esc_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # 3. da2_domain_taxonomy_catalog.json
     dom_path = CATALOG_DIR / "da2_domain_taxonomy_catalog.json"
     dom_data = json.loads(dom_path.read_text(encoding="utf-8"))
     for dom in dom_data.get("domains", []):
@@ -631,7 +628,6 @@ def sanitize_all_catalogs() -> dict[str, Any]:
             dom["domain_name"] = "CWC Scheduling Resource"
     dom_path.write_text(json.dumps(dom_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # 4. da2_canonical_reports_and_queries_catalog.json
     rep_path = CATALOG_DIR / "da2_canonical_reports_and_queries_catalog.json"
     rep_text = rep_path.read_text(encoding="utf-8")
     rep_text = rep_text.replace(_RULES["legacy_order_person"], "Order Person I")
@@ -663,7 +659,6 @@ def sanitize_all_catalogs() -> dict[str, Any]:
                 del qfh["Order Status (Code Set 6004)"]
     rep_path.write_text(json.dumps(rep_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # 5. da2_element_catalog.json
     el_path = CATALOG_DIR / "da2_element_catalog.json"
     el_data = json.loads(el_path.read_text(encoding="utf-8"))
     cleaned_elements = []
@@ -718,7 +713,6 @@ def sanitize_all_catalogs() -> dict[str, Any]:
             }))
     el_path.write_text(json.dumps(cleaned_elements, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # 6. da2_filter_value_catalog.json
     fvc_path = CATALOG_DIR / "da2_filter_value_catalog.json"
     fvc_data = json.loads(fvc_path.read_text(encoding="utf-8"))
 
@@ -878,7 +872,6 @@ def sanitize_all_catalogs() -> dict[str, Any]:
 
     fvc_path.write_text(json.dumps(fvc_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # 7. ge_teacher_distillation_traces_v2.json
     traces_path = DATA_DIR / "ge_teacher_distillation_traces_v2.json"
     if traces_path.exists():
         t_txt = traces_path.read_text(encoding="utf-8")

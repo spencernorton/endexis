@@ -371,7 +371,6 @@ def _build_verified_reference_artifacts(
     q_uuid = _deterministic_uuid4_from_seed(f"query:{eval_id}")
     q_name = f"Ref_{eval_id}"
 
-    # 1. Build <cclquery version="1.0"> XML
     el_lines: list[str] = []
     for fname in selected_elements:
         base = fname.split(":", 1)[1].strip() if ":" in fname else fname.strip()
@@ -430,7 +429,6 @@ def _build_verified_reference_artifacts(
         "</cclquery>"
     )
 
-    # 2. Build SQLite-executable EJS v3.17.3 Oracle V500 SQL matching selected_elements & filters
     low_elems = " | ".join(e.lower() for e in selected_elements)
     select_cols: list[str] = [
         'e.ENCNTR_ID AS "Enc_Id"',
@@ -535,7 +533,6 @@ def _build_verified_reference_artifacts(
         + "\n  AND ".join(where_preds)
     )
 
-    # 3. Build minimal valid BIRT 4.4.2 (.rptdesign version="3.2.23") DOM & verify
     col_hints = "\n".join(
         f'        <structure><property name="columnName">{html.escape(c)}</property></structure>'
         for c in selected_elements
@@ -562,7 +559,6 @@ def _build_verified_reference_artifacts(
         "</report>"
     )
 
-    # 4. Build valid CCL (.prg) & verify via CCLCompiler.verify_ccl_source
     dedup_ccl_tables: list[str] = []
     for t in ccl_tables:
         if t in TABLE_ALIASES and t not in dedup_ccl_tables:
@@ -628,9 +624,7 @@ def build_all_holdout_rows() -> list[dict[str, Any]]:
 
     rows: list[dict[str, Any]] = []
 
-    # ------------------------------------------------------------------
     # SLICE 1: 396 Canonical Template Paraphrases (36 templates x 11)
-    # ------------------------------------------------------------------
     for t_idx, qr in enumerate(templates):
         tid = qr["id"]
         topic, base_ctx = TEMPLATE_SEMANTIC_SPECS[tid]
@@ -668,9 +662,7 @@ def build_all_holdout_rows() -> list[dict[str, Any]]:
                 },
             })
 
-    # ------------------------------------------------------------------
     # SLICE 2: 132 Hard Concept-Collision & Boundary Traps (6 x 22)
-    # ------------------------------------------------------------------
     # 2a. Clinical attending/ordering physician/provider vs billing Adj Post Prsnl / Prsnl Position (22)
     phys_roles = [
         "attending physician", "ordering physician", "hospitalist provider", "covering clinician",
@@ -956,9 +948,7 @@ def build_all_holdout_rows() -> list[dict[str, Any]]:
             },
         })
 
-    # ------------------------------------------------------------------
     # SLICE 3: 112 Multi-Turn Negative & Override Refinements
-    # ------------------------------------------------------------------
     # 3a. remove_columns (36 cases — 1 per template or rich removable columns)
     removable_candidates = [
         ("cwf_gs_adjustments_transaction_detail_extract", ["HP Financial Class"], "remove financial class column"),
