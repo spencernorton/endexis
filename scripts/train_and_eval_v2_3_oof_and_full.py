@@ -913,9 +913,7 @@ def main() -> int:
 
     tokenizer = AutoTokenizer.from_pretrained(str(BASE_MODEL_DIR))
 
-    # ------------------------------------------------------------------
     # STEP 1: Score Baseline `v2.0.0` (322-Row Merged Model) on 5-Fold OOF (`N=132`)
-    # ------------------------------------------------------------------
     print("\n=== STEP 1: Scoring Baseline v2.0.0 (322-row checkpoint) on 5-Fold OOF (N=132) ===", flush=True)
     v200_model = AutoModelForCausalLM.from_pretrained(str(V200_MERGED_DIR), dtype=torch.bfloat16).to(device)
     v200_oof_res = score_oof_items_on_gpu(
@@ -931,9 +929,7 @@ def main() -> int:
     gc.collect()
     torch.cuda.empty_cache()
 
-    # ------------------------------------------------------------------
     # STEP 2: 5-Fold Template-Family GroupKFold Out-of-Fold Training & Scoring
-    # ------------------------------------------------------------------
     print("\n=== STEP 2: 5-Fold Template-Family GroupKFold OOF SFT + RPO-DPO ===", flush=True)
     oof_fold_summaries: list[dict[str, Any]] = []
     all_v23_oof_predictions: list[dict[str, Any]] = []
@@ -1007,9 +1003,7 @@ def main() -> int:
         f"HARD ROI CIRCUIT BREAKER TRIPPED: lift_pp={lift_pp}pp (< 8.0pp) and rel_err_red={rel_err_red}% (< 35%)!"
     )
 
-    # ------------------------------------------------------------------
     # STEP 3: Full-Corpus `v2.3.0` Training + Standalone FP32->BF16 Merge + BF16 Parity Baseline
-    # ------------------------------------------------------------------
     print("\n=== STEP 3: Full-Corpus v2.3.0 Stage-1 SFT + Stage-2 RPO-DPO & FP32->BF16 Merge ===", flush=True)
     full_tr_sft, full_vl_sft, full_tr_dpo, full_vl_dpo = build_training_splits(
         sft_rows, dpo_rows, template_to_fold, heldout_fold=None, rng_seed=42

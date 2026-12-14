@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.6.4 — 2026-12-14 — documentation and licence metadata
+
+### Changed
+- The README is shorter and has a pipeline diagram. The full capability list, a command walkthrough, changing an
+  existing DA2 file, the catalogues and corpora, the v2.3.0 qualification figures and tenant configuration are in
+  `docs/reference.md`, which replaces `docs/compiler-reference.md`. The README's "What's new" sections are now the
+  release summaries in this changelog.
+- CLI examples use the flags the parser accepts (`--name`, `--out`, `--out-dir`), and every example in the reference runs.
+- Package metadata names the checked-in MIT licence instead of Apache-2.0. The model weights keep the licence stated in
+  `MODEL_CARD.md`.
+- `scripts/distill_and_verify_phase2_corpus.py` reads the names it refuses from the same configurable denylist as
+  `release_pipeline.py audit` (`ENDEXIS_PRIVATE_DENYLIST_PATH`) instead of a list in the script. The generated corpora
+  are byte-identical.
+- Comments that restated the next line were removed; the code is unchanged.
+
 ## 2.6.0 — 2026-12-02 — payer authorizations in the V500 catalog
 
 ### Added
@@ -144,6 +159,13 @@
 ### Fixed
 - **Clinical-vs-Billing Concept Isolation, Base64-Free Release Auditing & Strict Schema Validation (`lexical_guards.py`, `release_audit.py`, `sanitize_catalogs.py`, `schemas.py`, `da2_generator.py`, `ccl_compiler.py`)**: Eliminated clinical `"attending physician"` / `"ordering physician"` / `"provider"` injection of `Adj Post Prsnl`, `Prsnl Position`, `Adj Trans Sub Type`, `Adj Trans Reason`, and `Adj Post Dt`; isolated `"discharged"` from `CHARGE`, clinical `"dose/rate adjustment"` from `CWF GS Adjustments`, `"also"` from `Enc LOS`, `"borderline"`/`"disorder"` from `ORDERS`, and pronoun `"for him"` from `HIM`; preserved affirmative clauses trailing negated clauses (`"without billing columns and include LOS"`); removed reversible Base64 private blobs from `release_audit.py` and `sanitize_catalogs.py` while adding decoded Base64 literal auditing; and sanitized `_derive_report_name()` against conversational extras.
 
+### Release summary
+- **14x Corpus Sync & NLL-Anchored RPO-DPO Neural Compiler (`5,277` SFT / `648` DPO Pairs)**: Synchronized `endexis-qwen3-0.6b-dpo-merged` (`BF16`, `Q8_0`, and `Q4_K_M` GGUF) with all `36` clinical, nursing/ADL, medication, scheduling, and revenue-cycle DA2/V500/CCL templates plus `768` compact `NeuralCompilationIR` specifications and `648` hard preference pairs (full-corpus `val_sft_loss_post_dpo = 0.1137 <= val_sft_loss_post_sft = 0.1137`, per-fold OOF `+0.0024..+0.0058` vs. `v2.0.0` `+0.0158`, `dpo_preference_accuracy = 100.0%`).
+- **Clinical-vs-Billing Concept Isolation & Multi-Turn Negative/Override Refinements**: Added `discern_intelligence.lexical_guards` and `RefinementSpec` / `NeuralCompilationIR` (`exclude_columns`, `exclude_filters`, `override_filters`) across `<cclquery>` XML, `.daquery`, EJS V500 SQL, CCL `.prg`, and Eclipse BIRT 4.4.2 `.rptdesign`, eliminating `"attending physician"` -> `CWF GS Adjustments` (`Adj Post Prsnl` / `Prsnl Position`) and `"discharged"` -> `CHARGE` collisions while sanitizing conversational filler from `_derive_report_name()`.
+- **Sealed `N = 640` Post-Freeze Holdout (`0 / 0 / 0` Overlap) & Sub-260ms Quantized GGUF Inference**:
+  - **5-Fold Template-Family GroupKFold OOF (`N = 132`)**: Unverified Track-A Strict Pass@1 improved from **`0.00%`** (`v2.0.0` `322`-row checkpoint) to **`50.76%`** (**`+50.76pp`**), with **`99.24%`** CUDA `Q8_0 <-> BF16` structural parity and **`257.44 ms`** single-pass `Q4_K_M` CUDA p50 (vs. `2,352.61 ms` legacy PyTorch HTTP mean).
+  - **Sealed Post-Freeze Holdout (`data/eval_postfreeze_v3.jsonl`, `N = 640`, `0` exact / `0` token-bag / `0` normalized 5-gram skeleton overlap; `19` generic boilerplate surface 5-grams)**: Track-A strict zero-rescue `Q4_K_M` / `Q8_0` achieved **`95.00%` / `97.19%`** SQLite V500 execution + `<cclquery>` XML pass rate and **`75.47%` / `78.28%`** 4-surface (`XML + SQLite + CCL + BIRT`) compile rate (vs. `0.00%` `v2.0.0`) at **`191.81 ms` / `209.24 ms`** p50 (`214.22 ms` / `234.08 ms` mean); Track-B neuro-symbolic (`Q4_K_M` + deterministic verifiers) achieved **`100.00%`** SQLite V500 + XML + contamination-free compliance and **`99.69%`** (`638 / 640`) 4-surface verified Pass@1 (**`75.47%`** raw unedited neural IR + **`19.38%`** symbolically repaired neural IR = **`94.84%`** neural-led acceptance, **`5.16%`** full symbolic fallback) at **`210.12 ms`** full wall-clock p50 (`232.82 ms` mean, `10.10x` faster mean than `2,352.61 ms` legacy PyTorch HTTP), plus **`100.00%`** domain-conditioned (`89.58%` unconditioned) `Acc@1` on the 144-value filter holdout.
+
 ## 2.2.2 — 2026-11-11
 
 ### Added
@@ -183,10 +205,21 @@
 ### Added
 - Precision temporal anchor and MRN/FIN/surrogate-key disambiguation (`strict_precision=True`), clinical MAR/CE qualification safety predicates, context-conditioned `resolve_da2_filter_value()`, enriched `2,606`-element and `230`-table V500 catalogs, and the 20-scenario V2 adversarial benchmark (`data/eval_adversarial_v2.jsonl`).
 
+### Release summary
+- **Precision Column & DA2 Field Disambiguation (`strict_precision=True`)**: Replaced broad keyword bucket emission in `MillenniumInterpreter` and `DA2ReportGenerator` with intent-aware, grain-aware temporal anchor disambiguation (`CLINICAL_EVENT.EVENT_END_DT_TM` vs. `VERIFIED_DT_TM` vs. `UPDT_DT_TM`; `MED_ADMIN_EVENT` administration start vs. `ORDERS.ORIG_ORDER_DT_TM`; `ENCOUNTER.INPATIENT_ADMIT_DT_TM` vs. `REG_DT_TM` vs. `ARRIVE_DT_TM` vs. `DISCH_DT_TM`; `SCH_APPT.BEG_DT_TM` vs. `SCH_EVENT_ACTION.ACTION_DT_TM`; `CHARGE.SERVICE_DT_TM` vs. `POSTED_DT_TM`), identifier alias disambiguation (`PERSON_ALIAS` MRN Code Set 4 vs. `ENCNTR_ALIAS` FIN Code Set 319 vs. internal `f8` surrogate keys), and multi-1:N child join-explosion guardrails.
+- **Clinical & SQL Safety Qualification Intelligence**: Enforces `Order Status Not In (Canceled, Voided)` (`Code Set 6004: 2542, 2553`) rather than `Not In (Discontinued)` (`2545`) for historical MAR/BCMA audits, `CE Result Status In (Auth (Verified), Modified, Altered)` (`Code Set 8: 25, 34, 35`) with `VALID_UNTIL_DT_TM >= 31-DEC-2100`, `LEFT OUTER JOIN V500.DIAGNOSIS` for active census admitting diagnosis queries, and test-patient exclusion (`NAME_LAST_KEY < 'ZZ'`).
+- **Context-Conditioned Filter-Value & Code Set Resolver (`resolve_da2_filter_value`)**: Scores `6,458` `DISPLAY <-> CODE_VALUE` pairs across `90` DA2 filter fields conditioned on `(query_intent, domain, subentity, da2_field_name, code_set)`.
+- **Expanded Ground-Truth Catalogs, V2 Adversarial Benchmark & Stage-2 RPO-DPO Model**: Enriched all `2,606` DA2 elements (`v500_table`, `v500_column`, `code_set`, `daquery_type`, `grain_warning`, `recommended_filters`) and `230` V500 tables (`polymorphic_bridges`), added the zero-leakage 20-scenario V2 adversarial benchmark (`data/eval_adversarial_v2.jsonl`, `100.0%` `Pass@1`, mean F1 `0.995`) + 5 SQLite edge-case execution scenarios, and retrained `endexis-qwen3-0.6b-dpo-merged` (`4,501` 6-step SFT examples + `189` contrastive DPO pairs, `val_perplexity = 1.2262`, `dpo_mean_logprob_margin = +23.75`).
+
 ## 1.1.0 — 2026-11-06
 
 ### Added
 - Portable `Q8_0` and `Q4_K_M` GGUF quantization support, OpenAI-compatible `/v1/chat/completions` client routing in `LocalNeuralCompiler`, `.endexis.toml` declarative tenant profile discovery (`endexis init`, `endexis init-discover`), and the synthetic SQLite V500 execution harness (`discern_intelligence.sql_execution_harness`).
+
+### Release summary
+- **Portable CPU & Edge Quantization (`GGUF` + `Ollama`)**: Published 8-bit (`endexis-qwen3-0.6b-dpo-q8_0.gguf`, `610 MB`) and 4-bit (`endexis-qwen3-0.6b-dpo-q4_k_m.gguf`, `379 MB`) GGUF checkpoints plus an `Ollama` `Modelfile` to [`NorviTech/endexis-qwen3-0.6b-dpo-merged`](https://huggingface.co/NorviTech/endexis-qwen3-0.6b-dpo-merged), and added OpenAI-compatible `/v1/chat/completions` (`llama-server`, `Ollama`, `vLLM`) fallback to `LocalNeuralCompiler`.
+- **Zero-PHI Declarative Tenant Profile (`.endexis.toml` & `endexis init-discover`)**: Added `endexis init` and `endexis init-discover <code_set_220.csv>` CLI commands and `TenantConfig.from_file()` to auto-discover `.endexis.toml` profiles (`owner_group_display`, `utc_timezone_index`, and Code Set 220 Facility, Building, Nurse Unit, Room, and Bed overrides).
+- **Synthetic Millennium V500 / DA2 SQLite Execution Harness (`endexis verify-sql`)**: Added `discern_intelligence.sql_execution_harness` (`create_synthetic_v500_connection`, `execute_and_verify_ejs_sql`) and expanded clinical subject areas across **MAR / Medication Administration** (`V500.MED_ADMIN_EVENT`), **Perioperative / Surgical Cases** (`V500.SURGICAL_CASE`), and **ICD-10 Diagnoses & Problems** (`V500.DIAGNOSIS`, `V500.PROBLEM`).
 
 ## 1.0.0 — 2026-11-06
 

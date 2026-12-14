@@ -562,7 +562,6 @@ class MillenniumInterpreter:
 
         self._apply_temporal_and_identifier_disambiguation(low, candidate_pairs, triggered_cs, strict_precision=strict_precision, request_text=request_text)
 
-        # Build ColumnMatch objects
         matched_cols: list[ColumnMatch] = []
         for (tbl, col), (score, da2_hint) in candidate_pairs.items():
             tinfo = self._tables.get(tbl)
@@ -665,7 +664,6 @@ class MillenniumInterpreter:
 
         forms_res = self._forms_resolver.resolve(request_text, top_k=3)
 
-        # Assemble Code Set metadata
         cs_list = []
         for cs_id in sorted(triggered_cs):
             if cs_id in self._codesets:
@@ -677,7 +675,6 @@ class MillenniumInterpreter:
                     "display_keys": cs_entry.get("ccl_displaykeys", [])[:10],
                 })
 
-        # Determine join graph and guardrails
         tables_present = {c.table for c in matched_cols}
         join_graph = self._build_join_graph(tables_present)
         guardrails, strategy = self._evaluate_guardrails(low, tables_present, tenancy_id, matched_da2_views)

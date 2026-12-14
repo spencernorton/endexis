@@ -304,9 +304,7 @@ def main() -> int:
     templates = canon_cat["canonical_queries_and_reports"]
     assert len(templates) == 36
 
-    # ------------------------------------------------------------------
     # PART 1: Hygiene on existing 4,509 SFT rows
-    # ------------------------------------------------------------------
     sft_path = DATA_DIR / "sft_train_v1.jsonl"
     raw_sft_rows = [json.loads(ln) for ln in sft_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(raw_sft_rows) == 4509
@@ -367,9 +365,7 @@ def main() -> int:
     assert len([r for r in cleaned_sft if r.get("provenance") == "live_da2_clinical_harvest_v2_2"]) == 8
     assert sum(1 for r in cleaned_sft if "catalog-verified-bv-uuid" in json.dumps(r)) == 0
 
-    # ------------------------------------------------------------------
     # PART 2: Deterministic 36-Template -> 5-Fold GroupKFold Assignment
-    # ------------------------------------------------------------------
     # Group strictly by canonical template family (36 template families -> 7 or 8 entire families per fold)
     # so Fold k NEVER sees any single-turn, collision, multi-turn, or DPO example from Fold k's templates!
     sorted_tids = [t["id"] for t in templates]
@@ -531,9 +527,7 @@ def main() -> int:
 
     all_sft_rows = cleaned_sft + new_ir_sft_rows
 
-    # ------------------------------------------------------------------
     # PART 3: Expand dpo_contrastive_v1.jsonl (192 -> 648 pairs across 4 families)
-    # ------------------------------------------------------------------
     dpo_path = DATA_DIR / "dpo_contrastive_v1.jsonl"
     existing_dpo = [json.loads(ln) for ln in dpo_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(existing_dpo) == 192
@@ -698,9 +692,7 @@ def main() -> int:
     all_dpo_pairs = cleaned_existing_dpo + new_dpo_pairs
     assert len(all_dpo_pairs) == 648
 
-    # ------------------------------------------------------------------
     # PART 4: Final Zero-PHI & Zero-Overlap Verification Across All New Rows
-    # ------------------------------------------------------------------
     forbidden = [s.lower() for s in get_forbidden_substrings()]
     for r in new_ir_sft_rows:
         blob = json.dumps(r).lower()
