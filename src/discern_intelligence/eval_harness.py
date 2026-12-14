@@ -230,7 +230,6 @@ def verify_ejs_v500_sql(sql_text: str) -> VerificationReport:
     if "OMF_GET_CV_DISPLAY(" in s_up or "CCLSQL_UTC_CNVT(" in s_up or "CWC_ENC_FUNC." in s_up:
         checked.append("EJS_SCALAR_CONVENTIONS_USED")
 
-    # Active census null-discharge guardrail check
     if "ENCNTR_STATUS_CD IN (854)" in s_up and "UNION" not in s_up:
         if "DISCH_DT_TM >=" in s_up and "DISCH_DT_TM IS NULL" not in s_up:
             errors.append(
@@ -239,14 +238,12 @@ def verify_ejs_v500_sql(sql_text: str) -> VerificationReport:
         else:
             checked.append("ACTIVE_CENSUS_NULL_DISCH_GUARD")
 
-    # Inline subquery outer-join check
     if '"REVENUE"' in s_up or '"PAYMENTS"' in s_up:
         if "(+)" in s_up or "JOIN " in s_up:
             checked.append("INLINE_SUBQUERY_JOIN_PREDICATE_PRESENT")
         else:
             errors.append("Inline cross-domain subquery view is missing an outer/inner join predicate")
 
-    # MAR Discontinued-Order Trap check
     if "MED_ADMIN_EVENT" in s_up:
         for m_notin in re.finditer(r"ORDER_STATUS_CD\s+NOT\s+IN\s*\(([^)]+)\)", s_up):
             codes = {c.strip() for c in m_notin.group(1).split(",")}
@@ -256,7 +253,6 @@ def verify_ejs_v500_sql(sql_text: str) -> VerificationReport:
                 )
         checked.append("MAR_DISCONTINUED_ORDER_SAFETY_CHECKED")
 
-    # Housekeeping UPDT_DT_TM WHERE predicate trap check
     if re.search(r"\bWHERE\b[\s\S]*\bUPDT_DT_TM\s*(?:>=|<=|>|<|=|BETWEEN)", s_up):
         errors.append(
             "Query filters on row-housekeeping column UPDT_DT_TM in WHERE clause instead of clinical/service anchor timestamp"
@@ -598,7 +594,6 @@ def run_full_evaluation_suite(data_dir: Path | None = None) -> dict[str, Any]:
         if line.strip()
     ]
 
-    # 1. Zero-leakage check: no holdout instruction may appear in SFT instructions
     sft_instructions = {r["instruction"].strip() for r in sft_rows}
     leaked_val_prompts = [
         r["prompt"] for r in holdout_val_rows if r["prompt"].strip() in sft_instructions
@@ -607,10 +602,8 @@ def run_full_evaluation_suite(data_dir: Path | None = None) -> dict[str, Any]:
         r["prompt"] for r in holdout_query_rows if r["prompt"].strip() in sft_instructions
     ]
 
-    # 2. Evaluate Held-Out Filter-List Value Routing
     routing_metrics = evaluate_filter_value_routing(holdout_val_rows)
 
-    # 3. Verify All Canonical & Held-Out Queries (<cclquery> XML, EJS V500 SQL, .rptdesign XML, and Element/Filter F1)
     rep_cat = load_da2_canonical_reports_catalog()
     cclquery_valid_cnt = 0
     cclquery_total_cnt = 0
@@ -669,7 +662,6 @@ def run_full_evaluation_suite(data_dir: Path | None = None) -> dict[str, Any]:
         holdout_f1_scores.append(f1_res["element_f1"])
         holdout_recall_scores.append(f1_res["element_recall"])
 
-    # 4. Verify DPO Contrastive Preference Pairs (chosen must be valid & distinct from rejected antipattern)
     dpo_valid_cnt = 0
     for dpo in dpo_rows:
         if dpo.get("prompt") and dpo.get("chosen") and dpo.get("rejected"):

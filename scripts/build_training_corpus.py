@@ -292,7 +292,7 @@ def build_corpora() -> dict[str, int]:
     })
 
 
-    # 1h. Complete 10-Domain DA2 Taxonomy & Sub-Entity Architecture (Live Harvest 2026-11-03)
+    # 1h. Complete 10-Domain DA2 Taxonomy & Sub-Entity Architecture
     da2_tax = load_da2_domain_taxonomy()
     for dom in da2_tax.get("domains", []):
         sft_rows.append({

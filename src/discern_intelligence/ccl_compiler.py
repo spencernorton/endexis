@@ -96,7 +96,6 @@ class CCLCompiler:
         )
 
         is_cssrs = any(w in low for w in ("cssrs", "c-ssrs", "columbia", "suicide"))
-        # Ordered table list anchored on ENCOUNTER and PERSON
         ordered_tables = ["ENCOUNTER", "PERSON", "ENCNTR_ALIAS"]
         if is_cssrs:
             for req_t in ("PERSON_ALIAS", "CLINICAL_EVENT"):
@@ -124,7 +123,6 @@ class CCLCompiler:
                 if req_t not in ordered_tables:
                     ordered_tables.append(req_t)
 
-        # Build UAR constant declarations
         uar_decls = [
             'DECLARE c_fin_cd = f8 WITH protect, constant(uar_get_code_by("MEANING", 319, "FIN NBR"))',
             'DECLARE c_mrn_cd = f8 WITH protect, constant(uar_get_code_by("MEANING", 4, "MRN"))',
@@ -144,7 +142,6 @@ class CCLCompiler:
                 'DECLARE c_ocfcomp_cd = f8 WITH protect, constant(uar_get_code_by("MEANING", 120, "OCFCOMP"))'
             )
 
-        # Build SELECT projection expressions
         select_exprs: list[str] = [
             "encntr_id = cnvtstring(e.encntr_id, 17, 0)",
             "fin = trim(ea.alias, 3)",
@@ -202,7 +199,6 @@ class CCLCompiler:
             prior_filters=norm_prior_map,
             override_filters=norm_ov_map,
         )
-        # Build FROM clause and PLAN/JOIN clauses
         from_lines = [f"    {t} {TABLE_ALIASES[t]}" for t in ordered_tables]
         plan_lines = self._build_plan_join_lines(ordered_tables, is_active_census, is_cssrs=is_cssrs, refinement=plan_ref)
         ov_low_keys = {k.lower() for k in eff_ref.override_filters}
